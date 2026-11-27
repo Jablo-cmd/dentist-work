@@ -12,7 +12,7 @@ go-live gates below are met.** Free plans are not suitable for it (see "What the
 | Imaging storage          | Private bucket `dpms-imaging` in the same project (25 MB limit; JPEG/PNG/PDF/DICOM only; no public policies) | Not yet connected to the app (needs an S3 access key, below) |
 | API                      | Vercel project `nexus-dpms-api`, functions in **dub1 (Dublin)**                                              | Protected by Vercel Authentication                           |
 | Web                      | Vercel project `nexus-dpms-web`, functions in **dub1 (Dublin)**                                              | Protected by Vercel Authentication                           |
-| Earlier test environment | Supabase `nexus-dental-practice-management-system` (London), **paused**; restorable                          | Synthetic data only; delete when no longer needed            |
+| Earlier test environment | Deleted (the London project was removed on 2026-11-27; it held synthetic data only)                          | Nothing to restore                                           |
 
 Data residency: Ireland (EU). POPIA permits transfer where the recipient country gives substantially similar
 protection; the EU is generally accepted, but **a South African lawyer must confirm this and the operator contracts**.
