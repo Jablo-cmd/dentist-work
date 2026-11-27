@@ -91,6 +91,16 @@ const baseSchema = z.object({
       (v) => v === undefined || Buffer.from(v, 'base64').length === 32,
       'must be 32 bytes, base64-encoded',
     ),
+  /** Identifier stored with secrets encrypted by MFA_ENCRYPTION_KEY (letters, digits, `_`, `-`; max 16). */
+  MFA_KEY_ID: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,16}$/, 'letters, digits, _ or - (max 16)')
+    .default('k1'),
+  /**
+   * Retired keys still needed to read older secrets, as `id:base64key` pairs separated by commas.
+   * Used during rotation (docs/30 section 5); drop an entry once `mfa-reencrypt` reports nothing left on it.
+   */
+  MFA_PREVIOUS_KEYS: z.string().optional(),
   MFA_ISSUER: z.string().min(1).max(60).default('Nexus Dental Practice Management System'),
   /**
    * Comma-separated role keys that MUST enrol a second factor, or `NONE`.
@@ -142,6 +152,9 @@ export type Env = {
   scannerMaxAttempts: number;
   /** null = MFA unavailable (no encryption key). */
   mfaKey: Buffer | null;
+  mfaKeyId: string;
+  /** Retired MFA keys, readable but never used to encrypt. */
+  mfaPreviousKeys: { id: string; key: Buffer }[];
   mfaIssuer: string;
   mfaRequiredRoles: readonly (typeof ROLE_KEYS)[number][];
   /** Where the effective policy came from (for the startup log). */
@@ -236,6 +249,22 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     if (isProduction && !mfaRoles.includes('ORGANISATION_OWNER'))
       problems.push('MFA_REQUIRED_ROLES: must include ORGANISATION_OWNER in production');
   }
+  const previousKeys: { id: string; key: Buffer }[] = [];
+  for (const part of (e.MFA_PREVIOUS_KEYS ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)) {
+    const i = part.indexOf(':');
+    const id = part.slice(0, i);
+    const key = i > 0 ? Buffer.from(part.slice(i + 1), 'base64') : Buffer.alloc(0);
+    if (i < 1 || !/^[A-Za-z0-9_-]{1,16}$/.test(id) || key.length !== 32)
+      problems.push('MFA_PREVIOUS_KEYS: entries must be id:base64 (32-byte key), comma-separated');
+    else if (id === e.MFA_KEY_ID || previousKeys.some((k) => k.id === id))
+      problems.push(`MFA_PREVIOUS_KEYS: key id "${id}" is not unique`);
+    else previousKeys.push({ id, key });
+  }
+  if (previousKeys.length > 0 && !e.MFA_ENCRYPTION_KEY)
+    problems.push('MFA_PREVIOUS_KEYS: requires MFA_ENCRYPTION_KEY');
   if (mfaRoles.length > 0 && !e.MFA_ENCRYPTION_KEY)
     problems.push(
       'MFA_ENCRYPTION_KEY: required when MFA is enforced (always the case in production unless explicitly disabled)',
@@ -287,6 +316,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       : null,
     scannerMaxAttempts: e.SCANNER_MAX_ATTEMPTS,
     mfaKey: e.MFA_ENCRYPTION_KEY ? Buffer.from(e.MFA_ENCRYPTION_KEY, 'base64') : null,
+    mfaKeyId: e.MFA_KEY_ID,
+    mfaPreviousKeys: previousKeys,
     mfaIssuer: e.MFA_ISSUER,
     mfaRequiredRoles: mfaRoles,
     mfaPolicySource,

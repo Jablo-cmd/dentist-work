@@ -36,7 +36,13 @@ No RPO/RTO has been agreed with a client; the figures below are what this setup 
 ## 5. Secret rotation
 
 Rotate in the provider, update the Vercel env var (sensitive), redeploy by a real commit.
-`MFA_ENCRYPTION_KEY` cannot yet be rotated without users re-enrolling MFA (docs/18, S-17). DB passwords: `ALTER ROLE`, then update `DATABASE_URL` / `MIGRATE_DATABASE_URL`.
+MFA encryption key rotation (no user impact):
+
+1. Generate a new key: `openssl rand -base64 32`.
+2. In Vercel set `MFA_PREVIOUS_KEYS=<oldId>:<old key>` (the old key keeps its id, default `k1`), `MFA_ENCRYPTION_KEY=<new key>`, `MFA_KEY_ID=<newId>` (e.g. `k2`). Redeploy with a real commit. Users keep signing in.
+3. Run `pnpm --filter @dpms/api mfa:reencrypt -- --dry-run`, then without `--dry-run`, with the same env and the production `DATABASE_URL`. It prints counts only and writes an `mfa.keys.reencrypted` audit event.
+4. When it reports `rotated=0` and `failed=0`, remove the old entry from `MFA_PREVIOUS_KEYS` and redeploy.
+   If the old key is lost before step 3, those users must re-enrol (an administrator resets their device). DB passwords: `ALTER ROLE`, then update `DATABASE_URL` / `MIGRATE_DATABASE_URL`.
 
 ## 6. Incident outline
 

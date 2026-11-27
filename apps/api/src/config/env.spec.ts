@@ -204,3 +204,22 @@ describe('enquiry email configuration', () => {
     expect(() => loadEnv({ ...valid, ENQUIRY_TO: 'not-an-email' })).toThrow(EnvValidationError);
   });
 });
+
+describe('MFA key rotation settings', () => {
+  const k1 = Buffer.alloc(32, 5).toString('base64');
+  const k0 = Buffer.alloc(32, 6).toString('base64');
+  const base = { ...valid, NODE_ENV: 'test', MFA_ENCRYPTION_KEY: k1 };
+  it('defaults the key id and accepts previous keys', () => {
+    const env = loadEnv({ ...base, MFA_KEY_ID: 'k2', MFA_PREVIOUS_KEYS: `k1:${k0}` });
+    expect(env.mfaKeyId).toBe('k2');
+    expect(env.mfaPreviousKeys).toHaveLength(1);
+    expect(loadEnv(base).mfaKeyId).toBe('k1');
+  });
+  it.each([
+    ['malformed entry', 'nonsense'],
+    ['short key', 'old:AAAA'],
+    ['id equal to the current id', `k1:${k0}`],
+  ])('rejects %s', (_n, v) => {
+    expect(() => loadEnv({ ...base, MFA_PREVIOUS_KEYS: v })).toThrow(/MFA_PREVIOUS_KEYS/);
+  });
+});

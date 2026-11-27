@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   ConflictException,
   HttpStatus,
@@ -18,6 +18,7 @@ import { CodedHttpException } from '../common/http-exception.filter';
 import { ENV, type Env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Principal } from './auth.types';
+import { MfaKeyring } from './mfa-keyring';
 import { PasswordService } from './password.service';
 import { newRecoveryCode, newSecret, otpauthUri, base32Encode, verifyTotp } from './totp';
 
@@ -47,26 +48,23 @@ export class MfaService {
     @Inject(ENV) private readonly env: Env,
   ) {}
 
-  private key(): Buffer {
+  private keyring(): MfaKeyring {
     if (!this.env.mfaKey)
       throw new ServiceUnavailableException(
         'Multi-factor authentication is not configured on this server.',
       );
-    return this.env.mfaKey;
+    return new MfaKeyring(
+      { id: this.env.mfaKeyId, key: this.env.mfaKey },
+      this.env.mfaPreviousKeys,
+    );
   }
 
   private encrypt(secret: Buffer): string {
-    const iv = randomBytes(12);
-    const c = createCipheriv('aes-256-gcm', this.key(), iv);
-    const enc = Buffer.concat([c.update(secret), c.final()]);
-    return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
+    return this.keyring().encrypt(secret);
   }
 
   private decrypt(blob: string): Buffer {
-    const raw = Buffer.from(blob, 'base64');
-    const d = createDecipheriv('aes-256-gcm', this.key(), raw.subarray(0, 12));
-    d.setAuthTag(raw.subarray(12, 28));
-    return Buffer.concat([d.update(raw.subarray(28)), d.final()]);
+    return this.keyring().decrypt(blob);
   }
 
   // ---- enrolment -----------------------------------------------------------------------------
