@@ -1,0 +1,27 @@
+name: Uptime check
+# Pings the readiness endpoint (database + dependencies) every 15 minutes and fails the run (GitHub emails the repo
+# owner on failure) when it is down. Enabled by setting repository variable UPTIME_URL, e.g.
+# https://dental.aurisnexus.co.za/api/v1/health/ready  (must be publicly reachable, i.e. the custom domain).
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: ${{ vars.UPTIME_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check readiness
+        env:
+          URL: ${{ vars.UPTIME_URL }}
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/body -w '%{http_code}' --max-time 20 "$URL" || true)
+            [ "$code" = "200" ] && { echo "up (200)"; exit 0; }
+            echo "attempt $i: HTTP $code"; sleep 10
+          done
+          exit 1

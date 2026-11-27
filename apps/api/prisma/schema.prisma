@@ -361,6 +361,7 @@ model PatientDuplicateFlag {
 
   @@unique([patientAId, patientBId])
   @@index([status])
+  @@index([patientBId])
   @@map("patient_duplicate_flags")
 }
 
@@ -412,6 +413,7 @@ model Appointment {
   @@index([practiceId, startsAt])
   @@index([practitionerUserId, startsAt])
   @@index([patientId, startsAt])
+  @@index([organisationId])
   @@map("appointments")
 }
 
@@ -431,6 +433,7 @@ model AppointmentEvent {
   actor       User?       @relation("AppointmentEventActor", fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "appointment_events_actor_fk")
 
   @@index([appointmentId, occurredAt])
+  @@index([actorUserId])
   @@map("appointment_events")
 }
 
@@ -502,6 +505,8 @@ model ClinicalEncounter {
 
   @@index([patientId, encounteredAt])
   @@index([practiceId, encounteredAt])
+  @@index([organisationId])
+  @@index([practitionerUserId])
   @@map("clinical_encounters")
 }
 
@@ -521,6 +526,7 @@ model ClinicalNoteVersion {
   author    User              @relation("NoteAuthor", fields: [authorUserId], references: [id], onDelete: Restrict)
 
   @@unique([encounterId, versionNumber])
+  @@index([authorUserId])
   @@map("clinical_note_versions")
 }
 
@@ -559,6 +565,8 @@ model TreatmentPlan {
   items        TreatmentPlanItem[]
 
   @@index([patientId, createdAt])
+  @@index([organisationId])
+  @@index([practiceId])
   @@map("treatment_plans")
 }
 
@@ -652,6 +660,8 @@ model ImagingAsset {
 
   @@unique([patientId, sha256])
   @@index([patientId, uploadedAt])
+  @@index([organisationId])
+  @@index([practiceId])
   @@map("imaging_assets")
 }
 
@@ -726,6 +736,7 @@ model Invoice {
   @@unique([organisationId, number])
   @@index([patientId, createdAt])
   @@index([practiceId, issueDate])
+  @@index([creditsInvoiceId])
   @@map("invoices")
 }
 

@@ -1,0 +1,61 @@
+name: Scheduled database backup
+# Encrypted logical backup of the production database, verified by restoring into a throw-away PostgreSQL.
+# Disabled until the repository variable BACKUP_ENABLED is set to "true" and the secrets below exist.
+# Free-tier stopgap only: it is a daily logical dump (RPO up to 24 h), not point-in-time recovery. See docs/30.
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: ${{ vars.BACKUP_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      verify:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: verify_only
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Back up (encrypted)
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          umask 077
+          printf '%s' "$PASS" > "$RUNNER_TEMP/pass"
+          BACKUP_PASSPHRASE_FILE="$RUNNER_TEMP/pass" ./ops/backup.sh "$RUNNER_TEMP/out"
+      - name: Verify the backup restores
+        env:
+          TARGET_URL: postgresql://postgres:verify_only@localhost:5433/postgres
+        run: |
+          set -euo pipefail
+          f=$(ls "$RUNNER_TEMP"/out/*.enc)
+          (cd "$RUNNER_TEMP/out" && sha256sum -c "$(basename "$f").sha256")
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$f" -out "$RUNNER_TEMP/restore.dump" -pass "file:$RUNNER_TEMP/pass"
+          psql "$TARGET_URL" -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS btree_gist' >/dev/null
+          pg_restore --no-owner --no-privileges --dbname="$TARGET_URL" "$RUNNER_TEMP/restore.dump" || true
+          n=$(psql "$TARGET_URL" -Atc "select count(*) from information_schema.tables where table_schema='public'")
+          echo "restored tables: $n"
+          test "$n" -ge 30
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: dpms-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/out/*
+          retention-days: 14
+          if-no-files-found: error
