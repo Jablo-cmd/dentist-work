@@ -155,7 +155,7 @@ export default function PatientsPage() {
                         >
                           <span
                             aria-hidden
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-blue text-xs font-semibold text-white"
                           >
                             {(p.firstName[0] ?? '') + (p.lastName[0] ?? '')}
                           </span>

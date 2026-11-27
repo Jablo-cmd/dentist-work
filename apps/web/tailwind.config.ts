@@ -18,6 +18,7 @@ const config: Config = {
         ring: v('ring'),
         forest: v('forest'),
         brand: v('brand'),
+        blue: { DEFAULT: v('blue'), deep: v('blue-deep') },
         primary: {
           DEFAULT: v('primary'),
           hover: v('primary-hover'),
@@ -50,6 +51,14 @@ const config: Config = {
         inset: 'inset 0 1px 0 0 hsl(0 0% 100% / 0.16)',
       },
       fontFamily: {
+        display: [
+          '"Manrope Variable"',
+          'Manrope',
+          '"Inter Variable"',
+          'ui-sans-serif',
+          'system-ui',
+          'sans-serif',
+        ],
         sans: [
           '"Inter Variable"',
           'Inter',

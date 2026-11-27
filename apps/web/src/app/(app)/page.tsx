@@ -8,12 +8,12 @@ import {
   paginatedSchema,
   practiceSchema,
 } from '@dpms/contracts';
-import { Banknote, CalendarCheck, Receipt, UserPlus } from 'lucide-react';
+import { Banknote, CalendarCheck, Receipt, Search, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader } from '@/components/ui/page-header';
+import { BarRow, DonutChart } from '@/components/charts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -106,10 +106,62 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Welcome back, ${user.displayName}`}
-        description={`${new Intl.DateTimeFormat('en-ZA', { timeZone: 'Africa/Johannesburg', dateStyle: 'full' }).format(new Date())} · figures cover only the practices you are authorised for.`}
-      />
+      <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-forest via-[hsl(178_48%_18%)] to-blue-deep p-6 text-white shadow-pop sm:p-8">
+        <svg
+          aria-hidden
+          viewBox="0 0 400 200"
+          className="pointer-events-none absolute -right-10 -top-16 h-72 w-[28rem] max-w-none"
+          fill="none"
+        >
+          <g stroke="hsl(153 63% 37%)" strokeOpacity="0.28">
+            <circle cx="300" cy="80" r="50" />
+            <circle cx="300" cy="80" r="95" />
+            <circle cx="300" cy="80" r="140" />
+            <circle cx="300" cy="80" r="185" />
+          </g>
+          <circle cx="300" cy="80" r="50" fill="hsl(207 76% 55%)" fillOpacity="0.18" />
+        </svg>
+        <div className="relative">
+          <p className="text-sm font-medium text-white/70">
+            {new Intl.DateTimeFormat('en-ZA', {
+              timeZone: 'Africa/Johannesburg',
+              dateStyle: 'full',
+            }).format(new Date())}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">
+            Welcome back, {user.displayName}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-white/75">
+            Figures cover only the practices you are authorised for, straight from live records.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            {can(user, 'patient.create') && (
+              <Link
+                href="/patients/new"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-forest shadow-card transition hover:bg-accent"
+              >
+                <UserPlus className="h-4 w-4" aria-hidden /> Register patient
+              </Link>
+            )}
+            {seeAppointments && (
+              <Link
+                href="/appointments"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <CalendarCheck className="h-4 w-4" aria-hidden /> Open calendar
+              </Link>
+            )}
+            {can(user, 'patient.read') && (
+              <Link
+                href="/patients"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <Search className="h-4 w-4" aria-hidden /> Find a patient
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
 
       {hasKpis && (
         <section
@@ -120,6 +172,7 @@ export default function OverviewPage() {
             <StatCard
               label="Today's appointments"
               icon={CalendarCheck}
+              tone="info"
               value={kpi(
                 schedule.status === 'loading',
                 schedule.status === 'success' ? todayList.length : null,
@@ -157,6 +210,7 @@ export default function OverviewPage() {
             <StatCard
               label="Payments received"
               icon={Banknote}
+              tone="info"
               value={kpi(
                 financial.status === 'loading',
                 financial.status === 'success' && financial.data
@@ -169,6 +223,45 @@ export default function OverviewPage() {
                   : undefined
               }
             />
+          )}
+        </section>
+      )}
+
+      {(seeAppointments || seeFinance) && (
+        <section aria-label="Last 30 days" className="grid gap-4 lg:grid-cols-2">
+          {seeAppointments && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Appointments · last 30 days</CardTitle>
+                <CardDescription>By outcome, across your practices.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {operational.status === 'loading' && <Skeleton className="h-40 w-full" />}
+                {operational.status === 'error' && (
+                  <ErrorState error={operational.error} onRetry={operational.reload} />
+                )}
+                {operational.status === 'success' && operational.data && (
+                  <AppointmentDonut perPractice={operational.data.perPractice} />
+                )}
+              </CardContent>
+            </Card>
+          )}
+          {seeFinance && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Finances · last 30 days</CardTitle>
+                <CardDescription>Invoiced, received and outstanding, per practice.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {financial.status === 'loading' && <Skeleton className="h-40 w-full" />}
+                {financial.status === 'error' && (
+                  <ErrorState error={financial.error} onRetry={financial.reload} />
+                )}
+                {financial.status === 'success' && financial.data && (
+                  <FinanceBars perPractice={financial.data.perPractice} name={practiceName} />
+                )}
+              </CardContent>
+            </Card>
           )}
         </section>
       )}
@@ -405,6 +498,104 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     <div className="flex items-center justify-between">
       <span className="text-muted-foreground">{label}</span>
       {children}
+    </div>
+  );
+}
+
+const STATUS_SLICES: { key: string; label: string; color: string }[] = [
+  { key: 'COMPLETED', label: 'Completed', color: 'hsl(150 55% 38%)' },
+  { key: 'SCHEDULED', label: 'Scheduled', color: 'hsl(var(--blue))' },
+  { key: 'CHECKED_IN', label: 'Checked in', color: 'hsl(38 92% 50%)' },
+  { key: 'NO_SHOW', label: 'No-show', color: 'hsl(2 72% 52%)' },
+  { key: 'CANCELLED', label: 'Cancelled', color: 'hsl(var(--muted-foreground) / 0.45)' },
+];
+
+function AppointmentDonut({
+  perPractice,
+}: {
+  perPractice: { appointments: Record<string, number> }[];
+}) {
+  const slices = STATUS_SLICES.map((s) => ({
+    label: s.label,
+    color: s.color,
+    value: perPractice.reduce((a, p) => a + (p.appointments[s.key] ?? 0), 0),
+  }));
+  const total = slices.reduce((a, s) => a + s.value, 0);
+  if (total === 0)
+    return (
+      <EmptyState
+        title="No appointments yet"
+        description="Bookings from the last 30 days will appear here."
+      />
+    );
+  const summary = `${total} appointments in the last 30 days: ${slices
+    .filter((s) => s.value > 0)
+    .map((s) => `${s.value} ${s.label.toLowerCase()}`)
+    .join(', ')}.`;
+  return (
+    <DonutChart
+      slices={slices}
+      centre={{ value: String(total), label: 'appointments' }}
+      summary={summary}
+    />
+  );
+}
+
+function FinanceBars({
+  perPractice,
+  name,
+}: {
+  perPractice: {
+    practiceId: string;
+    netInvoiced: string;
+    paymentsReceived: string;
+    outstandingInvoices: string;
+  }[];
+  name: (id: string | null) => string;
+}) {
+  const max = Math.max(
+    0,
+    ...perPractice.flatMap((p) => [
+      Number(p.netInvoiced),
+      Number(p.paymentsReceived),
+      Number(p.outstandingInvoices),
+    ]),
+  );
+  if (perPractice.length === 0 || max === 0)
+    return (
+      <EmptyState
+        title="No financial activity yet"
+        description="Invoices and payments from the last 30 days will appear here."
+      />
+    );
+  return (
+    <div className="space-y-5">
+      {perPractice.map((p) => (
+        <div key={p.practiceId} className="space-y-2.5">
+          <p className="text-sm font-semibold">{name(p.practiceId)}</p>
+          <BarRow
+            label="Invoiced"
+            value={Number(p.netInvoiced)}
+            display={rand(p.netInvoiced)}
+            max={max}
+            className="bg-blue"
+          />
+          <BarRow
+            label="Received"
+            value={Number(p.paymentsReceived)}
+            display={rand(p.paymentsReceived)}
+            max={max}
+            className="bg-brand"
+          />
+          <BarRow
+            label="Outstanding"
+            value={Number(p.outstandingInvoices)}
+            display={rand(p.outstandingInvoices)}
+            max={max}
+            className="bg-[hsl(38_92%_50%)]"
+          />
+        </div>
+      ))}
     </div>
   );
 }

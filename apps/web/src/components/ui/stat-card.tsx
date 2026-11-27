@@ -32,7 +32,9 @@ export function StatCard({
           <Icon className="h-[18px] w-[18px]" aria-hidden />
         </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">{value}</p>
+      <p className="mt-2 font-display text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">
+        {value}
+      </p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </Card>
   );

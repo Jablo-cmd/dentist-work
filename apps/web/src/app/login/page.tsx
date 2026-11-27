@@ -87,7 +87,7 @@ export default function LoginPage() {
     <div className="grid min-h-screen lg:grid-cols-[5fr_4fr]">
       <div
         aria-hidden
-        className="relative hidden overflow-hidden bg-gradient-to-br from-forest via-forest to-[hsl(156_58%_11%)] lg:block"
+        className="relative hidden overflow-hidden bg-gradient-to-br from-forest via-[hsl(178_48%_17%)] to-blue-deep lg:block"
       >
         {/* decorative only: soft concentric rings and a large monogram, no text */}
         <svg viewBox="0 0 600 800" className="absolute inset-0 h-full w-full" fill="none">
@@ -98,7 +98,7 @@ export default function LoginPage() {
             <circle cx="470" cy="180" r="390" />
             <circle cx="470" cy="180" r="480" />
           </g>
-          <circle cx="470" cy="180" r="120" fill="hsl(153 63% 37%)" fillOpacity="0.08" />
+          <circle cx="470" cy="180" r="120" fill="hsl(207 76% 55%)" fillOpacity="0.14" />
         </svg>
         <div className="absolute bottom-16 left-16">
           <BrandMark className="h-24 w-24 shadow-pop" />

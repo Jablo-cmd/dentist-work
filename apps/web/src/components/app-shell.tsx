@@ -207,7 +207,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
       <aside
         className={cn(
-          'print:hidden fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto bg-gradient-to-b from-sidebar to-[hsl(156_58%_14%)] text-sidebar-foreground shadow-pop transition-transform lg:shadow-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 lg:shrink-0 lg:transition-[width]',
+          'print:hidden fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto bg-gradient-to-b from-sidebar via-[hsl(170_46%_17%)] to-blue-deep text-sidebar-foreground shadow-pop transition-transform lg:shadow-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 lg:shrink-0 lg:transition-[width]',
           // Closed drawer is removed from the tab order and accessibility tree (not just moved off-screen).
           open ? 'translate-x-0' : '-translate-x-full max-lg:invisible',
           collapsed ? 'lg:w-[4.5rem]' : 'lg:w-64',
@@ -221,7 +221,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <BrandMark />
           <div className={cn('min-w-0 leading-tight', collapsed && 'lg:sr-only')}>
-            <p className="text-lg font-semibold leading-tight tracking-tight text-white">
+            <p className="font-display text-lg font-semibold leading-tight tracking-tight text-white">
               {BRAND.name}
             </p>
             <p className="text-[11px] leading-snug text-sidebar-muted">{BRAND.description}</p>

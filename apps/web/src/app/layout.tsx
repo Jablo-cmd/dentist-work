@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ToastProvider } from '@/components/toast';
 import { SessionProvider } from '@/lib/session';
 import '@fontsource-variable/inter/opsz.css';
+import '@fontsource-variable/manrope';
 import { BRAND } from '@/lib/brand';
 import './globals.css';
 

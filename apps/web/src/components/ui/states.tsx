@@ -1,5 +1,6 @@
-import { AlertTriangle, Inbox, Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ToothIllustration } from '@/components/illustrations';
 import { ApiRequestError } from '@/lib/api';
 import { Button } from './button';
 
@@ -14,10 +15,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-        <Inbox className="h-6 w-6" aria-hidden />
-      </span>
-      <p className="font-medium">{title}</p>
+      <ToothIllustration className="mb-1 h-24 w-24" />
+      <p className="font-display text-base font-semibold">{title}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
       {action}
     </div>

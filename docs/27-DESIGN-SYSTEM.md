@@ -131,3 +131,19 @@ Feedback on the first pass: the interface read as a plain template and the type 
 - **Badges** carry a leading status dot so state never relies on colour alone.
 - **Sign-in:** split layout with a purely graphic forest panel (no extra copy; the punchline stays in the footer).
 - KPI tiles: icon in the corner, label gets the full row, larger numerals.
+
+## 10. Revision 3 (colour mix, display type, dashboard)
+
+Feedback: the interface still looked unimpressive; a mix of green and blue was requested.
+
+- **Palette:** green remains the brand and the colour of primary actions and success; **ocean blue** (`--blue` #1873B4, white text
+  5.1:1) is added as the second brand colour, with deep navy (`--blue-deep` #102A3E) for gradients. Used in: sidebar (forest → teal →
+  navy), hero banner, sign-in panel, logo gradient, avatar gradients, accent edges, information tiles, and chart series. This extends
+  the original seven-colour palette at the product owner's request.
+- **Typography:** headings, card titles and large figures use **Manrope** (self-hosted variable font); body text stays Inter.
+  The earlier stylesheet edit that removed Inter's quirky alternates (`cv11`, `ss01`) had silently failed to apply; it is now in
+  effect, together with optical sizing and the styled select/checkbox controls.
+- **Dashboard:** hero banner with permission-aware quick actions; two real-data charts (appointments by outcome as a donut, and
+  invoiced/received/outstanding per practice as bars). Charts are plain SVG/CSS, have text legends and `aria` summaries, and show a
+  friendly empty state when there is no data. No figures are invented.
+- **Empty states** use an original tooth illustration instead of a generic icon.
