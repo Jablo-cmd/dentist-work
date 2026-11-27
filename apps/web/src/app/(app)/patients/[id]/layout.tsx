@@ -65,11 +65,11 @@ function PatientHeader() {
   const severe = patient.severeAllergyCount ?? 0;
   return (
     <div className="space-y-4">
-      <Card className="relative overflow-hidden p-5 pt-6 before:absolute before:inset-x-0 before:top-0 before:h-1.5 before:bg-gradient-to-r before:from-brand before:to-blue">
+      <Card className="relative overflow-hidden p-5 pt-6 before:absolute before:inset-x-0 before:top-0 before:h-1.5 before:bg-gradient-to-r before:from-gold before:via-dawn before:to-rose">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <span
             aria-hidden
-            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-blue text-lg font-semibold text-white shadow-card ring-4 ring-accent"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-rose text-lg font-semibold text-white shadow-card ring-4 ring-accent"
           >
             {(patient.firstName[0] ?? '') + (patient.lastName[0] ?? '')}
           </span>

@@ -36,7 +36,7 @@ export function Dialog({
         if (e.target === ref.current) onClose();
       }}
       aria-labelledby="dialog-title"
-      className="w-[min(32rem,calc(100vw-2rem))] rounded-lg border bg-card p-0 text-card-foreground shadow-pop backdrop:bg-forest/40"
+      className="w-[min(32rem,calc(100vw-2rem))] rounded-lg border bg-card p-0 text-card-foreground shadow-pop backdrop:bg-ink/50"
     >
       <div className="flex items-start justify-between gap-4 border-b p-5">
         <div>

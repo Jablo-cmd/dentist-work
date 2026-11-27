@@ -792,7 +792,7 @@ function Imaging({ patientId }: { patientId: string }) {
                 </span>
                 {a.available ? (
                   <a
-                    className="text-primary underline"
+                    className="text-link underline"
                     href={`/api/v1/imaging/${a.id}/file`}
                     target="_blank"
                     rel="noopener noreferrer"

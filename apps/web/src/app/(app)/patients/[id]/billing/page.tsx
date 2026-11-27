@@ -291,7 +291,7 @@ function InvoiceRow({
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href={`/patients/${inv.patientId}/billing/invoice/${inv.id}`}
-          className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+          className="text-xs font-medium text-link underline-offset-2 hover:underline"
         >
           View / print {inv.kind === 'CREDIT_NOTE' ? 'credit note' : 'invoice'}
         </Link>

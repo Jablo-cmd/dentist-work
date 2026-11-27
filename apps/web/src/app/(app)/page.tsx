@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarRow, DonutChart } from '@/components/charts';
+import { Skyline } from '@/components/skyline';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
 import { EmptyState, ErrorState } from '@/components/ui/states';
@@ -106,23 +107,10 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-forest via-[hsl(178_48%_18%)] to-blue-deep p-6 text-white shadow-pop sm:p-8">
-        <svg
-          aria-hidden
-          viewBox="0 0 400 200"
-          className="pointer-events-none absolute -right-10 -top-16 h-72 w-[28rem] max-w-none"
-          fill="none"
-        >
-          <g stroke="hsl(153 63% 37%)" strokeOpacity="0.28">
-            <circle cx="300" cy="80" r="50" />
-            <circle cx="300" cy="80" r="95" />
-            <circle cx="300" cy="80" r="140" />
-            <circle cx="300" cy="80" r="185" />
-          </g>
-          <circle cx="300" cy="80" r="50" fill="hsl(207 76% 55%)" fillOpacity="0.18" />
-        </svg>
+      <section className="relative overflow-hidden rounded-xl border border-border/70 bg-card p-6 text-ink shadow-card sm:p-8">
+        <Skyline variant="banner" className="absolute inset-0" />
         <div className="relative">
-          <p className="text-sm font-medium text-white/70">
+          <p className="text-sm font-medium text-muted-foreground">
             {new Intl.DateTimeFormat('en-ZA', {
               timeZone: 'Africa/Johannesburg',
               dateStyle: 'full',
@@ -131,14 +119,14 @@ export default function OverviewPage() {
           <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">
             Welcome back, {user.displayName}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-white/75">
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             Figures cover only the practices you are authorised for, straight from live records.
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {can(user, 'patient.create') && (
               <Link
                 href="/patients/new"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-forest shadow-card transition hover:bg-accent"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-gradient-to-b from-primary to-primary-hover px-4 text-sm font-semibold text-primary-foreground shadow-card shadow-inset transition hover:from-primary-hover"
               >
                 <UserPlus className="h-4 w-4" aria-hidden /> Register patient
               </Link>
@@ -146,7 +134,7 @@ export default function OverviewPage() {
             {seeAppointments && (
               <Link
                 href="/appointments"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-ink/15 bg-white/70 backdrop-blur-sm px-4 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 <CalendarCheck className="h-4 w-4" aria-hidden /> Open calendar
               </Link>
@@ -154,7 +142,7 @@ export default function OverviewPage() {
             {can(user, 'patient.read') && (
               <Link
                 href="/patients"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-ink/15 bg-white/70 backdrop-blur-sm px-4 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 <Search className="h-4 w-4" aria-hidden /> Find a patient
               </Link>
@@ -274,10 +262,7 @@ export default function OverviewPage() {
                 <CardTitle>Today&apos;s schedule</CardTitle>
                 <CardDescription>All practices you can access.</CardDescription>
               </div>
-              <Link
-                href="/appointments"
-                className="text-sm font-medium text-primary hover:underline"
-              >
+              <Link href="/appointments" className="text-sm font-medium text-link hover:underline">
                 Open calendar
               </Link>
             </CardHeader>
@@ -417,7 +402,7 @@ export default function OverviewPage() {
                 Latest audited actions. Never includes clinical content.
               </CardDescription>
             </div>
-            <Link href="/audit" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/audit" className="text-sm font-medium text-link hover:underline">
               Open audit trail
             </Link>
           </CardHeader>
@@ -503,11 +488,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 const STATUS_SLICES: { key: string; label: string; color: string }[] = [
-  { key: 'COMPLETED', label: 'Completed', color: 'hsl(150 55% 38%)' },
-  { key: 'SCHEDULED', label: 'Scheduled', color: 'hsl(var(--blue))' },
-  { key: 'CHECKED_IN', label: 'Checked in', color: 'hsl(38 92% 50%)' },
-  { key: 'NO_SHOW', label: 'No-show', color: 'hsl(2 72% 52%)' },
-  { key: 'CANCELLED', label: 'Cancelled', color: 'hsl(var(--muted-foreground) / 0.45)' },
+  { key: 'COMPLETED', label: 'Completed', color: 'hsl(40 78% 46%)' },
+  { key: 'SCHEDULED', label: 'Scheduled', color: 'hsl(322 48% 42%)' },
+  { key: 'CHECKED_IN', label: 'Checked in', color: 'hsl(20 82% 52%)' },
+  { key: 'NO_SHOW', label: 'No-show', color: 'hsl(355 70% 46%)' },
+  { key: 'CANCELLED', label: 'Cancelled', color: 'hsl(33 10% 72%)' },
 ];
 
 function AppointmentDonut({
@@ -578,21 +563,21 @@ function FinanceBars({
             value={Number(p.netInvoiced)}
             display={rand(p.netInvoiced)}
             max={max}
-            className="bg-blue"
+            className="bg-primary"
           />
           <BarRow
             label="Received"
             value={Number(p.paymentsReceived)}
             display={rand(p.paymentsReceived)}
             max={max}
-            className="bg-brand"
+            className="bg-gold"
           />
           <BarRow
             label="Outstanding"
             value={Number(p.outstandingInvoices)}
             display={rand(p.outstandingInvoices)}
             max={max}
-            className="bg-[hsl(38_92%_50%)]"
+            className="bg-copper"
           />
         </div>
       ))}

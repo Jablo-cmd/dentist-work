@@ -69,7 +69,7 @@ export default function DuplicatesPage() {
                     <Link
                       key={p.id}
                       href={`/patients/${p.id}`}
-                      className="font-medium text-primary underline"
+                      className="font-medium text-link underline"
                     >
                       {p.lastName}, {p.firstName} · born {p.dateOfBirth}
                     </Link>

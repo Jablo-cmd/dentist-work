@@ -70,7 +70,7 @@ export default function NewPatientPage() {
               <ul className="divide-y text-sm">
                 {created.duplicateCandidates.map((c) => (
                   <li key={c.id} className="py-2">
-                    <Link className="font-medium text-primary underline" href={`/patients/${c.id}`}>
+                    <Link className="font-medium text-link underline" href={`/patients/${c.id}`}>
                       {c.lastName}, {c.firstName} (born {c.dateOfBirth})
                     </Link>
                     <span className="ml-2 text-muted-foreground">{c.reasons.join('; ')}</span>

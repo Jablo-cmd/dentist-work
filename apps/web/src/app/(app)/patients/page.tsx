@@ -151,11 +151,11 @@ export default function PatientsPage() {
                       <TD>
                         <Link
                           href={`/patients/${p.id}`}
-                          className="flex items-center gap-3 font-medium text-foreground hover:text-primary"
+                          className="flex items-center gap-3 font-medium text-foreground hover:text-link"
                         >
                           <span
                             aria-hidden
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-blue text-xs font-semibold text-white"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-rose text-xs font-semibold text-white"
                           >
                             {(p.firstName[0] ?? '') + (p.lastName[0] ?? '')}
                           </span>

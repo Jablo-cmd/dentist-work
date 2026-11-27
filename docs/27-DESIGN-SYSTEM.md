@@ -147,3 +147,18 @@ Feedback: the interface still looked unimpressive; a mix of green and blue was r
   invoiced/received/outstanding per practice as bars). Charts are plain SVG/CSS, have text legends and `aria` summaries, and show a
   friendly empty state when there is no data. No figures are invented.
 - **Empty states** use an original tooth illustration instead of a generic icon.
+
+## 11. Revision 4: "Morning Light" (supersedes the palette in sections 1 and 10)
+
+Direction from the product owner: a complete change, **no green and no blue**, sleek and upmarket (a premium Los Angeles practice),
+then, on first review, **lighter**: this is a medical application and the first take (espresso sidebar, dusk sky) was too dark.
+
+- **Palette:** warm white canvas `#FDFAF7`, blush `#FCE9E3` selected states, warm charcoal text `#332924`, **soft mulberry**
+  `#8A2E68` for primary actions (white text 7.9:1) and `#822660` for links, champagne gold `#E7AA40` and rose accents.
+  Surfaces are bright; the sidebar is a light blush-cream with a mulberry active marker.
+- **Typography:** headings in **Fraunces** (editorial serif, self-hosted variable font), body in Inter, standard Inter letterforms.
+- **Artwork:** an original skyline in early morning light seen through glass (sign-in panel and dashboard banner), generated in code.
+  The brand mark is a champagne-gold square with a plum "N".
+- **Status colours** are now gold (completed), orange (needs attention), ruby (critical) and plum (informational); the earlier
+  green-for-success convention is dropped by design. Every status is also a text label and a leading dot, never colour alone.
+- Contrast is verified: body text 6-13:1, buttons 7.9:1, links 8.8:1, and all 44 end-to-end tests including axe scans pass.

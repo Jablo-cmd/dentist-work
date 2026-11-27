@@ -9,7 +9,7 @@ export function ToothIllustration({ className }: { className?: string }) {
       <path
         d="M38 44c0-8 6-13 14-13 4 0 6 1.5 8 1.5S64 31 68 31c8 0 14 5 14 13 0 6-2 10-3 16-1.4 8-2 22-6.5 22-4 0-4-13-8.5-13s-4.500 13-8.500 13C47.500 82 47 68 45 60c-1-6-7-10-7-16Z"
         fill="#fff"
-        stroke="hsl(var(--forest))"
+        stroke="hsl(var(--ink))"
         strokeWidth="3"
         strokeLinejoin="round"
       />

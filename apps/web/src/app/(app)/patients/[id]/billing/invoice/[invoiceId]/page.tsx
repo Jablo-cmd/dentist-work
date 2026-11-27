@@ -62,7 +62,7 @@ export default function PrintableInvoice() {
       <div className="flex gap-2 print:hidden">
         <Link
           href={`/patients/${id}/billing`}
-          className="inline-flex h-10 items-center text-sm text-primary underline"
+          className="inline-flex h-10 items-center text-sm text-link underline"
         >
           ← Back to billing
         </Link>

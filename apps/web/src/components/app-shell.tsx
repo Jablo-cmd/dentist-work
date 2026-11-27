@@ -172,9 +172,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       title={collapsed ? label : undefined}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-offset-sidebar',
+                        'group relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-white/80 hover:text-ink focus-visible:ring-offset-sidebar',
                         collapsed && 'lg:justify-center lg:px-0',
-                        active && 'bg-sidebar-active text-white shadow-inset',
+                        active &&
+                          'bg-sidebar-active font-semibold text-ink shadow-card ring-1 ring-border',
                       )}
                     >
                       {active && (
@@ -201,13 +202,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {open && (
         <div
           aria-hidden
-          className="fixed inset-0 z-30 bg-forest/50 lg:hidden print:hidden"
+          className="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden"
           onClick={() => setOpen(false)}
         />
       )}
       <aside
         className={cn(
-          'print:hidden fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto bg-gradient-to-b from-sidebar via-[hsl(170_46%_17%)] to-blue-deep text-sidebar-foreground shadow-pop transition-transform lg:shadow-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 lg:shrink-0 lg:transition-[width]',
+          'print:hidden fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto border-r border-border bg-gradient-to-b from-sidebar to-[hsl(14_70%_95%)] text-sidebar-foreground shadow-pop transition-transform lg:shadow-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 lg:shrink-0 lg:transition-[width]',
           // Closed drawer is removed from the tab order and accessibility tree (not just moved off-screen).
           open ? 'translate-x-0' : '-translate-x-full max-lg:invisible',
           collapsed ? 'lg:w-[4.5rem]' : 'lg:w-64',
@@ -221,21 +222,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <BrandMark />
           <div className={cn('min-w-0 leading-tight', collapsed && 'lg:sr-only')}>
-            <p className="font-display text-lg font-semibold leading-tight tracking-tight text-white">
+            <p className="font-display text-lg font-semibold leading-tight tracking-tight text-ink">
               {BRAND.name}
             </p>
             <p className="text-[11px] leading-snug text-sidebar-muted">{BRAND.description}</p>
           </div>
         </div>
         <div className="flex-1 px-3 pb-4">{nav}</div>
-        <div className="hidden border-t border-white/10 p-3 lg:block">
+        <div className="hidden border-t border-border p-3 lg:block">
           <button
             type="button"
             onClick={toggleCollapsed}
             aria-pressed={collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
-              'flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground hover:bg-white/10 hover:text-white focus-visible:ring-offset-sidebar',
+              'flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm text-sidebar-foreground hover:bg-white/80 hover:text-ink focus-visible:ring-offset-sidebar',
               collapsed && 'justify-center px-0',
             )}
           >

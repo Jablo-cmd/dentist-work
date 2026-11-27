@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AppFooter } from '@/components/app-footer';
 import { BrandMark } from '@/components/brand-mark';
+import { Skyline } from '@/components/skyline';
 import { EnquiryDialog } from '@/components/enquiry-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -85,24 +86,10 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[5fr_4fr]">
-      <div
-        aria-hidden
-        className="relative hidden overflow-hidden bg-gradient-to-br from-forest via-[hsl(178_48%_17%)] to-blue-deep lg:block"
-      >
-        {/* decorative only: soft concentric rings and a large monogram, no text */}
-        <svg viewBox="0 0 600 800" className="absolute inset-0 h-full w-full" fill="none">
-          <g stroke="hsl(153 63% 37%)" strokeOpacity="0.22">
-            <circle cx="470" cy="180" r="120" />
-            <circle cx="470" cy="180" r="210" />
-            <circle cx="470" cy="180" r="300" />
-            <circle cx="470" cy="180" r="390" />
-            <circle cx="470" cy="180" r="480" />
-          </g>
-          <circle cx="470" cy="180" r="120" fill="hsl(207 76% 55%)" fillOpacity="0.14" />
-        </svg>
+      <div aria-hidden className="relative hidden overflow-hidden bg-background lg:block">
+        <Skyline variant="panel" className="absolute inset-0" />
         <div className="absolute bottom-16 left-16">
-          <BrandMark className="h-24 w-24 shadow-pop" />
-          <div className="mt-8 h-1 w-16 rounded-full bg-brand" />
+          <BrandMark className="h-20 w-20 shadow-pop" />
         </div>
       </div>
       <div className="flex min-h-screen flex-col">
@@ -111,7 +98,7 @@ export default function LoginPage() {
             <div className="flex flex-col gap-4">
               <BrandMark className="h-11 w-11 lg:hidden" />
               <div>
-                <h1 className="text-3xl font-semibold text-forest">{BRAND.name}</h1>
+                <h1 className="text-4xl font-semibold text-ink">{BRAND.name}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{BRAND.description}</p>
               </div>
             </div>
@@ -159,7 +146,7 @@ export default function LoginPage() {
                     <div className="flex justify-between text-sm">
                       <button
                         type="button"
-                        className="text-primary underline underline-offset-2"
+                        className="text-link underline underline-offset-2"
                         onClick={() => {
                           setUseRecovery((v) => !v);
                           setError(null);
@@ -233,7 +220,7 @@ export default function LoginPage() {
                 or email{' '}
                 <a
                   href={`mailto:${BRAND.enquiryEmail}`}
-                  className="font-medium text-primary underline-offset-2 hover:underline"
+                  className="font-medium text-link underline-offset-2 hover:underline"
                 >
                   {BRAND.enquiryEmail}
                 </a>
