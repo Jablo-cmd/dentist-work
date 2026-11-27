@@ -16,6 +16,7 @@
     "db:migrate:dev": "prisma migrate dev",
     "admin:bootstrap": "node dist/cli/bootstrap-owner.js",
     "mfa:reencrypt": "node dist/cli/mfa-reencrypt.js",
+    "admin:grant-platform-owner": "node dist/cli/grant-platform-owner.js",
     "import:patients": "node dist/cli/import-patients.js",
     "openapi:export": "node dist/cli/export-openapi.js"
   },

@@ -17,6 +17,7 @@ import { ConfigModule } from './config/config.module';
 import { ENV, type Env } from './config/env';
 import { HealthModule } from './health/health.module';
 import { PatientsModule } from './patients/patients.module';
+import { PlatformModule } from './platform/platform.module';
 import { PracticesModule } from './practices/practices.module';
 import { UsersModule } from './users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -67,6 +68,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuditModule,
     AuthModule,
     PracticesModule,
+    PlatformModule,
     PatientsModule,
     AppointmentsModule,
     ClinicalModule,

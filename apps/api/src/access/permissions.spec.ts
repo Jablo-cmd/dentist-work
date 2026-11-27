@@ -31,7 +31,7 @@ describe('permission policy', () => {
 
   it('non-owner roles cannot manage practices or read audit', () => {
     for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
-      if (role === 'ORGANISATION_OWNER') continue;
+      if (role === 'ORGANISATION_OWNER' || role === 'PLATFORM_OWNER') continue;
       expect(perms).not.toContain('practice.manage');
       expect(perms).not.toContain('audit.read');
     }
@@ -69,12 +69,29 @@ describe('role boundaries (least privilege)', () => {
   });
   it('only dentists finalise or amend clinical records (besides the owner)', () => {
     for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
-      if (role === 'DENTIST' || role === 'ORGANISATION_OWNER') continue;
+      if (role === 'DENTIST' || role === 'ORGANISATION_OWNER' || role === 'PLATFORM_OWNER')
+        continue;
       expect(perms).not.toContain('clinical_record.finalise');
       expect(perms).not.toContain('clinical_record.amend');
     }
   });
   it('practice administrators cannot access clinical content', () => {
     lacks('PRACTICE_ADMINISTRATOR', 'clinical_record.read', 'medical_history.read', 'imaging.view');
+  });
+});
+
+describe('platform owner', () => {
+  const platform: RoleAssignment[] = [{ role: 'PLATFORM_OWNER', practiceId: null }];
+  it('holds every permission, org-wide, including platform.manage', () => {
+    for (const p of ROLE_PERMISSIONS.ORGANISATION_OWNER)
+      expect(ROLE_PERMISSIONS.PLATFORM_OWNER).toContain(p);
+    expect(hasPermission(platform, 'platform.manage', { orgWide: true })).toBe(true);
+    expect(hasPermission(platform, 'clinical_record.read', { orgWide: true })).toBe(true);
+  });
+  it('platform.manage belongs to the platform owner alone', () => {
+    for (const [role, perms] of Object.entries(ROLE_PERMISSIONS)) {
+      if (role === 'PLATFORM_OWNER') continue;
+      expect(perms).not.toContain('platform.manage');
+    }
   });
 });

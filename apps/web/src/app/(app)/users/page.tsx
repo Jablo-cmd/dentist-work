@@ -31,6 +31,7 @@ const ROLE_LABEL: Record<RoleKey, string> = {
   DENTIST: 'Dentist / Practitioner',
   RECEPTIONIST: 'Receptionist',
   BILLING_ADMINISTRATOR: 'Billing Administrator',
+  PLATFORM_OWNER: 'Platform Owner',
 };
 const usersSchema = paginatedSchema(userSummarySchema);
 const practicesSchema = paginatedSchema(practiceSchema);
@@ -57,7 +58,7 @@ export default function UsersPage() {
     (a) => a.practiceId === null && a.role === 'ORGANISATION_OWNER',
   );
   const roleChoices = orgWide
-    ? ROLE_KEYS
+    ? ROLE_KEYS.filter((r) => r !== 'PLATFORM_OWNER')
     : ROLE_KEYS.filter((r) => ['DENTIST', 'RECEPTIONIST', 'BILLING_ADMINISTRATOR'].includes(r));
 
   async function createUser(e: FormEvent<HTMLFormElement>) {

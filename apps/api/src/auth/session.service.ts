@@ -43,6 +43,7 @@ export class SessionService {
         user: {
           include: { roleAssignments: true, mfa: true, organisation: { select: { name: true } } },
         },
+        actingOrganisation: { select: { id: true, name: true } },
       },
     });
     if (!session || session.revokedAt) return null;
@@ -67,18 +68,34 @@ export class SessionService {
       role: a.role,
       practiceId: a.practiceId,
     }));
+    // Only a platform owner (organisation-wide grant, checked on every request so revoking the role ends it
+    // at once) can act in another organisation.
+    const acting =
+      session.actingOrganisation &&
+      assignments.some((a) => a.role === 'PLATFORM_OWNER' && a.practiceId === null)
+        ? session.actingOrganisation
+        : null;
     return {
       id: user.id,
       email: user.email,
       displayName: user.displayName,
-      organisationId: user.organisationId,
-      organisationName: user.organisation.name,
+      organisationId: acting?.id ?? user.organisationId,
+      organisationName: acting?.name ?? user.organisation.name,
+      homeOrganisationId: user.organisationId,
       mustChangePassword: user.mustChangePassword,
       ...mfaFlags(this.env, assignments, !!user.mfa?.confirmedAt),
       assignments,
       permissions: permissionsFor(assignments),
       sessionId: session.id,
     };
+  }
+
+  /** Points a platform owner's session at a client organisation (or back home with null). */
+  async setActingOrganisation(sessionId: string, organisationId: string | null): Promise<void> {
+    await this.prisma.session.update({
+      where: { id: sessionId },
+      data: { actingOrganisationId: organisationId },
+    });
   }
 
   async revoke(sessionId: string, reason: string): Promise<void> {

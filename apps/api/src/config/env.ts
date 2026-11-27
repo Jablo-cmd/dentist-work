@@ -7,6 +7,7 @@ import { z } from 'zod';
  * scheduling only) are a phase-in decision, not forced by default.
  */
 export const RECOMMENDED_MFA_ROLES = [
+  'PLATFORM_OWNER',
   'ORGANISATION_OWNER',
   'PRACTICE_ADMINISTRATOR',
   'DENTIST',
@@ -248,6 +249,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
       problems.push('MFA_REQUIRED_ROLES: must not be empty in production');
     if (isProduction && !mfaRoles.includes('ORGANISATION_OWNER'))
       problems.push('MFA_REQUIRED_ROLES: must include ORGANISATION_OWNER in production');
+    if (isProduction && !mfaRoles.includes('PLATFORM_OWNER'))
+      problems.push('MFA_REQUIRED_ROLES: must include PLATFORM_OWNER in production');
   }
   const previousKeys: { id: string; key: Buffer }[] = [];
   for (const part of (e.MFA_PREVIOUS_KEYS ?? '')

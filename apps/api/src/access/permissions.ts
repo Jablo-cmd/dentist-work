@@ -8,7 +8,10 @@ import { PERMISSIONS, type Permission, type RoleAssignment, type RoleKey } from 
 export const ROLE_PERMISSIONS: Readonly<Record<RoleKey, readonly Permission[]>> = {
   // Owner: everything. Clinical/financial rights are included because the owner is accountable
   // for the organisation; narrow if the client decides otherwise (Q04).
-  ORGANISATION_OWNER: [...PERMISSIONS],
+  ORGANISATION_OWNER: PERMISSIONS.filter((p) => p !== 'platform.manage'),
+  // Platform owner: the operator of the whole platform. Every permission, in whichever organisation the session
+  // is acting in (see PlatformService). Never grantable through the application; access is audited per organisation.
+  PLATFORM_OWNER: [...PERMISSIONS],
   PRACTICE_ADMINISTRATOR: [
     'practice.read',
     'user.read',

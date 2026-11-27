@@ -11,3 +11,4 @@ export * from './clinical';
 export * from './imaging';
 export * from './billing';
 export * from './enquiry';
+export * from './platform';

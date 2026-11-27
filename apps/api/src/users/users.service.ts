@@ -59,6 +59,8 @@ export class UsersService {
 
   /** May `p` grant/revoke this role at this scope? Prevents privilege escalation. */
   private canGrant(p: Principal, role: RoleKey, practiceId: string | null): boolean {
+    // Platform ownership is never granted or revoked through the application (see the grant-platform-owner CLI).
+    if (role === 'PLATFORM_OWNER') return false;
     if (this.isOrgAdmin(p)) return true;
     if (practiceId === null) return false;
     return (

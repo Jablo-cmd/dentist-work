@@ -36,6 +36,7 @@ enum RoleKey {
   DENTIST
   RECEPTIONIST
   BILLING_ADMINISTRATOR
+  PLATFORM_OWNER
 }
 
 enum AuditOutcome {
@@ -55,9 +56,10 @@ model Organisation {
   createdAt      DateTime            @default(now()) @db.Timestamptz(6)
   updatedAt      DateTime            @updatedAt @db.Timestamptz(6)
 
-  practices    Practice[]
-  users        User[]
-  appointments Appointment[]
+  practices      Practice[]
+  users          User[]
+  appointments   Appointment[]
+  actingSessions Session[]     @relation("SessionActingOrganisation")
 
   @@map("organisations")
 }
@@ -139,20 +141,24 @@ model UserRoleAssignment {
 
 /// Server-side session. Only a SHA-256 hash of the random bearer token is stored.
 model Session {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId        String    @db.Uuid
-  tokenHash     String    @unique
-  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
-  lastSeenAt    DateTime  @default(now()) @db.Timestamptz(6)
-  expiresAt     DateTime  @db.Timestamptz(6)
-  revokedAt     DateTime? @db.Timestamptz(6)
-  revokedReason String?
-  userAgent     String?
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId               String    @db.Uuid
+  tokenHash            String    @unique
+  createdAt            DateTime  @default(now()) @db.Timestamptz(6)
+  lastSeenAt           DateTime  @default(now()) @db.Timestamptz(6)
+  expiresAt            DateTime  @db.Timestamptz(6)
+  revokedAt            DateTime? @db.Timestamptz(6)
+  revokedReason        String?
+  userAgent            String?
+  /// Set only for platform owners: the client organisation this session is currently acting in.
+  actingOrganisationId String?   @db.Uuid
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  actingOrganisation Organisation? @relation("SessionActingOrganisation", fields: [actingOrganisationId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([actingOrganisationId])
   @@map("sessions")
 }
 

@@ -55,3 +55,7 @@ MFA encryption key rotation (no user impact):
 - `btree_gist` lives in `public` (Supabase "extension in public" warning). Moving it risks breaking fresh-database/CI
   migrations that reference its operators; accepted, revisit with a migration that relocates it plus a CI run.
 - Supabase API roles (`anon`/`authenticated`) hold no grants on application tables; the app connects only as `dpms_app`.
+
+## 8. Platform owner
+
+See docs/31. Grant with `pnpm --filter @dpms/api admin:grant-platform-owner <email>` (needs the production `DATABASE_URL`; it is not available in the web app). Review `platform.organisation_enter` audit events per organisation.

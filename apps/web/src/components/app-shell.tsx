@@ -75,6 +75,12 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    label: 'Platform',
+    items: [
+      { href: '/platform', label: 'Organisations', icon: Building2, permission: 'platform.manage' },
+    ],
+  },
+  {
     label: 'Account',
     items: [
       { href: '/change-password', label: 'Password', icon: KeyRound },
@@ -283,6 +289,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
+        {user.organisationId !== user.homeOrganisationId && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 border-b bg-accent px-4 py-2 text-sm text-accent-foreground sm:px-6"
+          >
+            <span>
+              Acting in <strong>{user.organisationName}</strong> as platform owner. Your actions are
+              recorded in this organisation&apos;s audit trail.
+            </span>
+            <Link href="/platform" className="font-medium underline underline-offset-2">
+              Switch organisation
+            </Link>
+          </div>
+        )}
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>

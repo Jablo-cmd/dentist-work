@@ -7,6 +7,8 @@ export const ROLE_KEYS = [
   'DENTIST',
   'RECEPTIONIST',
   'BILLING_ADMINISTRATOR',
+  /** The operator of the whole platform (Auris Nexus). Never grantable through the application. */
+  'PLATFORM_OWNER',
 ] as const;
 export const roleKeySchema = z.enum(ROLE_KEYS);
 export type RoleKey = (typeof ROLE_KEYS)[number];
@@ -38,6 +40,8 @@ export const PERMISSIONS = [
   'billing.manage',
   'payment.record',
   'financial_report.read',
+  /** Cross-organisation operator access: list client organisations and act within them. */
+  'platform.manage',
 ] as const;
 export const permissionSchema = z.enum(PERMISSIONS);
 export type Permission = (typeof PERMISSIONS)[number];

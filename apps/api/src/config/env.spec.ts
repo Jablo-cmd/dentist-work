@@ -105,7 +105,13 @@ describe('MFA policy defaults and fail-safe behaviour', () => {
     const env = loadEnv({ ...prod, MFA_ENCRYPTION_KEY: key });
     expect(env.mfaPolicySource).toBe('production-default');
     expect([...env.mfaRequiredRoles].sort()).toEqual(
-      ['BILLING_ADMINISTRATOR', 'DENTIST', 'ORGANISATION_OWNER', 'PRACTICE_ADMINISTRATOR'].sort(),
+      [
+        'BILLING_ADMINISTRATOR',
+        'DENTIST',
+        'ORGANISATION_OWNER',
+        'PLATFORM_OWNER',
+        'PRACTICE_ADMINISTRATOR',
+      ].sort(),
     );
     expect(env.mfaRequiredRoles).not.toContain('RECEPTIONIST'); // phase-in is a client decision
   });
@@ -121,6 +127,9 @@ describe('MFA policy defaults and fail-safe behaviour', () => {
     expect(() =>
       loadEnv({ ...prod, MFA_ENCRYPTION_KEY: key, MFA_REQUIRED_ROLES: 'DENTIST' }),
     ).toThrow(/ORGANISATION_OWNER/);
+    expect(() =>
+      loadEnv({ ...prod, MFA_ENCRYPTION_KEY: key, MFA_REQUIRED_ROLES: 'ORGANISATION_OWNER' }),
+    ).toThrow(/PLATFORM_OWNER/);
     expect(() => loadEnv({ ...prod, MFA_ENCRYPTION_KEY: key, MFA_REQUIRED_ROLES: ',' })).toThrow(
       /MFA_REQUIRED_ROLES/,
     );
@@ -128,7 +137,7 @@ describe('MFA policy defaults and fail-safe behaviour', () => {
       loadEnv({
         ...prod,
         MFA_ENCRYPTION_KEY: key,
-        MFA_REQUIRED_ROLES: 'ORGANISATION_OWNER, DENTIST',
+        MFA_REQUIRED_ROLES: 'PLATFORM_OWNER, ORGANISATION_OWNER, DENTIST',
       }).mfaPolicySource,
     ).toBe('explicit');
   });

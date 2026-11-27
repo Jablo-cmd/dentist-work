@@ -177,6 +177,7 @@ export class AuthService {
         displayName: user.displayName,
         organisationId: user.organisationId,
         organisationName: user.organisation.name,
+        homeOrganisationId: user.organisationId,
         mustChangePassword: user.mustChangePassword,
         ...mfaFlags(this.env, assignments, !!user.mfa?.confirmedAt),
         assignments,

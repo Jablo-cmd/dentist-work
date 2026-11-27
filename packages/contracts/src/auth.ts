@@ -22,6 +22,8 @@ export const currentUserSchema = z.object({
   displayName: z.string(),
   organisationId: uuidSchema,
   organisationName: z.string(),
+  /** The organisation the account belongs to. Differs from organisationId while a platform owner is acting in a client organisation. */
+  homeOrganisationId: uuidSchema,
   /** When true the API only permits changing the password, viewing the profile and signing out. */
   mustChangePassword: z.boolean(),
   /** Whether this account has a confirmed second factor. */

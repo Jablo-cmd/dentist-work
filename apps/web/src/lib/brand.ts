@@ -16,4 +16,5 @@ export const ROLE_LABEL: Record<string, string> = {
   DENTIST: 'Dentist / Practitioner',
   RECEPTIONIST: 'Receptionist',
   BILLING_ADMINISTRATOR: 'Billing Administrator',
+  PLATFORM_OWNER: 'Platform Owner',
 };
